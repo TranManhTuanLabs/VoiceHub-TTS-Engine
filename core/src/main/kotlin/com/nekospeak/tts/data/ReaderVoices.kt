@@ -60,6 +60,22 @@ object ReaderVoices {
             // Other
             Locale("ta", "IN"), // Tamil (Piper Valluvar)
         )
+    // VieNeu preset voice ids are Vietnamese (vi-VN) for external apps; duplicated here
+    // because core cannot depend on the data module's VIENEU_PRESETS.
+    private val vieneuPresetNames =
+        setOf(
+            "Minh Quân",
+            "Adam",
+            "Ái Hân",
+            "Mỹ Duyên",
+            "Đức Trí",
+            "Hữu Quân",
+            "Xuân Tiên",
+            "Mai Anh",
+            "Trúc Ly",
+            "Anh Khôi",
+            "Mạnh Dũng"
+        )
 
     fun voiceIdToLocale(voiceId: String): Locale =
         when {
@@ -121,6 +137,9 @@ object ReaderVoices {
             voiceId == "default" -> {
                 Locale.US
             }
+
+            // VieNeu voices are Vietnamese.
+            voiceId == "vieneu_default" || voiceId in vieneuPresetNames -> Locale.forLanguageTag("vi-VN")
 
             // Piper voices: parse language code from ID (e.g. "en_US-amy-low")
             else -> {
@@ -191,6 +210,9 @@ object ReaderVoices {
             voiceId == "default" -> {
                 "en-us"
             }
+
+            // VieNeu voices are Vietnamese.
+            voiceId == "vieneu_default" || voiceId in vieneuPresetNames -> "vi-vn"
 
             else -> {
                 val langCode = voiceId.substringBefore("-").substringBefore("_")
