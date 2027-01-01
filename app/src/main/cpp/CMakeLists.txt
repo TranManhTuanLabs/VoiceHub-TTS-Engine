@@ -94,3 +94,9 @@ if (ANDROID_ABI STREQUAL "arm64-v8a" OR ANDROID_ABI STREQUAL "x86_64")
             ${OPEN_JTALK_HEADERS_DIR}/jpcommon
     )
 endif()
+# Purpose: build the VieNeu sea-g2p JNI wrapper only where the prebuilt Rust
+# sea-g2p library is packaged; other ABIs keep building without it.
+if (EXISTS ${CMAKE_SOURCE_DIR}/../jniLibs/${ANDROID_ABI}/libsea_g2p_rs.so)
+    add_library(vieneu_g2p SHARED sea_g2p_jni.c)
+    target_link_libraries(vieneu_g2p ${log-lib} dl)
+endif()
