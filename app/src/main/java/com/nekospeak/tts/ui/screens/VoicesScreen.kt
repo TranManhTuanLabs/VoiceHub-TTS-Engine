@@ -232,7 +232,7 @@ fun VoicesScreen(
             FilledTonalButton(onClick={showCustomVoices=true},modifier=Modifier.fillMaxWidth().padding(horizontal=16.dp).testTag("create-custom-voice")) {
                 Icon(Icons.Default.Add,contentDescription=null);Spacer(Modifier.width(8.dp));Text("Create or import a voice")
             }
-            TextButton(onClick = { navController.navigate(com.nekospeak.tts.ui.navigation.Screen.ReaderOverrides.route) },modifier=Modifier.padding(horizontal=12.dp)) { Text("Read aloud · Voices by language") }
+            AutoswitchVoicesSection { navController.navigate(com.nekospeak.tts.ui.navigation.Screen.ReaderOverrides.route) }
 
             // Search Bar
             OutlinedTextField(
