@@ -8,8 +8,20 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Icon
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -112,25 +124,50 @@ fun MainScreen() {
 
 @Composable
 fun BottomNavBar(navController: NavHostController) {
-    NavigationBar {
-        val navBackStackEntry by navController.currentBackStackEntryAsState()
-        val currentDestination = navBackStackEntry?.destination
-
-        val items = listOf(
-            Screen.Voices to Icons.AutoMirrored.Filled.List,
-            Screen.Settings to Icons.Default.Settings
-        )
-
-        items.forEach { (screen, icon) ->
-            NavigationBarItem(
-                modifier = Modifier.testTag("tab:${screen.route}"),
-                icon = { Icon(icon, contentDescription = null) },
-                label = { Text(screen.title) },
-                selected = currentDestination?.hierarchy?.any { it.route == screen.route } == true,
-                onClick = {
-                    navController.selectMainTab(screen)
+    val navBackStackEntry by navController.currentBackStackEntryAsState()
+    val currentDestination = navBackStackEntry?.destination
+    val items = listOf(
+        Screen.Voices to Icons.AutoMirrored.Filled.List,
+        Screen.Settings to Icons.Default.Settings,
+    )
+    // Floating capsule bar (SeeLess-style): rounded pill, detached from screen edges.
+    Box(
+        modifier = Modifier.fillMaxWidth().navigationBarsPadding()
+            .padding(horizontal = 16.dp, vertical = 10.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Surface(
+            shape = RoundedCornerShape(50),
+            tonalElevation = 6.dp,
+            shadowElevation = 8.dp,
+            modifier = Modifier.testTag("capsule-nav"),
+        ) {
+            Row(
+                modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp),
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                items.forEach { (screen, icon) ->
+                    val selected =
+                        currentDestination?.hierarchy?.any { it.route == screen.route } == true
+                    Surface(
+                        shape = RoundedCornerShape(50),
+                        color = if (selected) MaterialTheme.colorScheme.primaryContainer
+                        else Color.Transparent,
+                        modifier = Modifier.testTag("tab:${screen.route}")
+                            .clickable { navController.selectMainTab(screen) },
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 18.dp, vertical = 10.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Icon(icon, contentDescription = null)
+                            Spacer(Modifier.width(6.dp))
+                            Text(screen.title)
+                        }
+                    }
                 }
-            )
+            }
         }
     }
 }
