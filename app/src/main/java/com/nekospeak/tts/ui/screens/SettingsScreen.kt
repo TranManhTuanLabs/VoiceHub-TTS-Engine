@@ -113,7 +113,10 @@ fun SettingsScreen(navController: NavController) {
                             savedVoice = id
                         }
                     }
-                SpeechSelection(
+                OutlinedCard(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp)) {
+                Column(Modifier.padding(vertical = 8.dp)) {
+                    Text("Choose voice", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp))
+                    SpeechSelection(
                     choices,
                     if (piper) "piper" else currentModel,
                     voiceLabel,
@@ -127,9 +130,10 @@ fun SettingsScreen(navController: NavController) {
                     onVoices = { navController.selectMainTab(Screen.Voices) },
                     onDownloads = { navController.navigate(Screen.ModelManager.route) },
                 )
+                }
             }
-
-            HorizontalDivider()
+        }
+        Spacer(Modifier.height(4.dp))
 
             if (family.hasPreviewSpeed) {
                 SettingsSection(title = "Preview speaking speed") {
@@ -148,7 +152,7 @@ fun SettingsScreen(navController: NavController) {
                     },
                 )
             }
-            HorizontalDivider()
+            Spacer(Modifier.height(4.dp))
             SettingsSection(title = "Appearance") {
                 Column {
                     var appTheme by remember { mutableStateOf(prefs.appTheme) }
@@ -186,7 +190,7 @@ fun SettingsScreen(navController: NavController) {
                     )
                 }
             }
-            HorizontalDivider()
+            Spacer(Modifier.height(4.dp))
             if (family.hasThreadSetting) {
                 SettingsItem(
                     title = "Advanced speech controls",
@@ -214,14 +218,14 @@ fun SettingsScreen(navController: NavController) {
                             if (family == SpeechModelIdentity.Supertonic) SupertonicSteps(prefs)
                         }
                     }
-                HorizontalDivider()
+                Spacer(Modifier.height(4.dp))
             }
             SettingsSection(title = "Read aloud") {
                 ReadAloudOptions { navController.navigate(Screen.ReaderOverrides.route) }
                 BackgroundReadingHelp()
             }
 
-            HorizontalDivider()
+            Spacer(Modifier.height(4.dp))
 
             SettingsSection(title = "Help & diagnostics") {
                 ListItem(
@@ -310,18 +314,29 @@ fun SettingsScreen(navController: NavController) {
 }
 
 @Composable
-fun SettingsSection(
-    title: String,
-    content: @Composable () -> Unit,
-) {
-    Column(modifier = Modifier.padding(vertical = 8.dp)) {
-        Text(
-            text = title,
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-        )
-        content()
+fun SettingsSection(title: String, initiallyExpanded: Boolean = true, content: @Composable () -> Unit) {
+    var expanded by rememberSaveable(title) { mutableStateOf(initiallyExpanded) }
+    OutlinedCard(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp),
+    ) {
+        Column {
+            Row(
+                modifier = Modifier.fillMaxWidth().clickable { expanded = !expanded }
+                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+            ) {
+                Text(
+                    title,
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.weight(1f),
+                )
+                Text(if (expanded) "\u25be" else "\u25b8", style = MaterialTheme.typography.titleMedium)
+            }
+            if (expanded) {
+                Column(Modifier.padding(bottom = 8.dp)) { content() }
+            }
+        }
     }
 }
 
