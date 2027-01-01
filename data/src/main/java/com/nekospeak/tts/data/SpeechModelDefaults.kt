@@ -2,6 +2,7 @@ package com.nekospeak.tts.data
 
 /** Model selection owns the compatible voice and frontend; phonemizers are not engines. */
 object SpeechModelDefaults {
+    val VIENEU_PRESETS = listOf("Minh Quân", "Adam", "Ái Hân", "Mỹ Duyên", "Đức Trí", "Hữu Quân", "Xuân Tiên", "Mai Anh", "Trúc Ly", "Anh Khôi", "Mạnh Dũng")
     fun voice(modelId: String): String =
         when (SpeechModelIdentity.from(modelId)) {
             SpeechModelIdentity.ParadeeEnglish -> "af_heart"
@@ -50,7 +51,7 @@ object SpeechModelDefaults {
             }
 
             SpeechModelIdentity.Moss -> false
-            SpeechModelIdentity.VieNeu -> voiceId == "vieneu_default"
+            SpeechModelIdentity.VieNeu -> voiceId == "vieneu_default" || voiceId in VIENEU_PRESETS
 
             SpeechModelIdentity.PiperVoice -> {
                 voiceId == modelId.removePrefix("piper_")

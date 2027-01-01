@@ -37,6 +37,7 @@ internal object ReaderLocales {
                     installedVoices
                         .filter(com.nekospeak.tts.data.KokoroVoiceCatalog::isKokoroVoiceId)
                         .map(ReaderVoices::voiceIdToLocale)
+                SpeechModelIdentity.VieNeu -> listOf(Locale.forLanguageTag("vi-VN"))
                 else -> emptyList()
             }
         val languages = exact.map { it.language }.toSet()

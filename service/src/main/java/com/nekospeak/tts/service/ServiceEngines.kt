@@ -88,11 +88,17 @@ internal class ServiceEngines(
         if (alternate?.model != model) {
             alternate?.engine?.let { runCatching(it::release).onFailure(onFailure) }
             alternate = null
-            val candidate = create()
+            var candidate: TtsEngine? = null
             try {
-                if (candidate.initialize()) alternate = Loaded(model, candidate)
+                val created = create()
+                candidate = created
+                if (created.initialize()) alternate = Loaded(model, created)
+            } catch (cancel: CancellationException) {
+                throw cancel
+            } catch (failure: Throwable) {
+                onFailure(failure)
             } finally {
-                if (alternate?.engine !== candidate) candidate.release()
+                if (alternate?.engine !== candidate) candidate?.release()
             }
         }
         block(alternate?.engine)

@@ -30,6 +30,7 @@ object InstalledReaderVoices {
             }
             SpeechModelIdentity.Reverb, SpeechModelIdentity.Mithi, SpeechModelIdentity.IndicTiny, SpeechModelIdentity.Kitten2, SpeechModelIdentity.Phonon, SpeechModelIdentity.ParadeeEnglish ->
                 if (ModelRepository.isInstalled(context,model)) VoiceDefinitions.getVoicesForModel(model).map { it.id }+NativeCloneVoices.ids(context,model) else emptyList()
+            SpeechModelIdentity.VieNeu -> if(ModelRepository.isInstalled(context,model)) SpeechModelDefaults.VIENEU_PRESETS else emptyList()
             else -> null // Engines with dynamic native banks retain their existing resolver.
         }
     }

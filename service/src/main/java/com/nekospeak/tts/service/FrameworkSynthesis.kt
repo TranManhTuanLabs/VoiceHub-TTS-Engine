@@ -255,16 +255,9 @@ internal class FrameworkSynthesis(
     ) {
         runBlocking {
             if (!explicit) engines.awaitLoading(INIT_TIMEOUT_MS)
-            engines.use(selectedModel) { current ->
-                synthesizeReady(
-                    request,
-                    callback,
-                    text,
-                    reqId,
-                    selectedModel,
-                    if (explicit) requestEngine else current,
-                )
-            }
+            val ready: suspend (TtsEngine?) -> Unit = { engine -> synthesizeReady(request, callback, text, reqId, selectedModel, engine) }
+            if (explicit) engines.use(selectedModel) { ready(requestEngine) }
+            else engines.useRouted(selectedModel, { EngineFactory.createEngine(context, selectedModel) }) { ready(it) }
         }
     }
 
@@ -288,7 +281,8 @@ internal class FrameworkSynthesis(
                     selectedModel in setOf("phonon_40m_en","phonon_multi_onnx") ||
                     selectedModel in
                         setOf("reverb_q8", "mithi_tiny", "mithi_edge", "mithi_flash") ||
-                    selectedModel in com.nekospeak.tts.data.SpeechModelIdentity.indicModels
+                    selectedModel in com.nekospeak.tts.data.SpeechModelIdentity.indicModels ||
+                    com.nekospeak.tts.data.SpeechModelIdentity.from(selectedModel) == com.nekospeak.tts.data.SpeechModelIdentity.VieNeu
             ) {
                 callback.error(TextToSpeech.ERROR_NOT_INSTALLED_YET)
                 callback.done()
