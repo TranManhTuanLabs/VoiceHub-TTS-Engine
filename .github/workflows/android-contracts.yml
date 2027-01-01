@@ -40,9 +40,9 @@ jobs:
           git -C /tmp/sea-g2p fetch --depth 1 origin 3c5acd8135d64c4ce62ebe965c70c67fd9d01d1c
           git -C /tmp/sea-g2p checkout --detach 3c5acd8135d64c4ce62ebe965c70c67fd9d01d1c
           cd /tmp/sea-g2p && cargo ndk -t arm64-v8a build --release --locked --no-default-features --features capi
-          mkdir -p app/src/main/jniLibs/arm64-v8a
-          cp /tmp/sea-g2p/target/aarch64-linux-android/release/libsea_g2p_rs.so app/src/main/jniLibs/arm64-v8a/
-          ls -l app/src/main/jniLibs/arm64-v8a/
+          mkdir -p "$GITHUB_WORKSPACE/app/src/main/jniLibs/arm64-v8a"
+          cp /tmp/sea-g2p/target/aarch64-linux-android/release/libsea_g2p_rs.so "$GITHUB_WORKSPACE/app/src/main/jniLibs/arm64-v8a/"
+          ls -l "$GITHUB_WORKSPACE/app/src/main/jniLibs/arm64-v8a/"
       - name: Verify module boundaries, speech contracts and debug packaging
         run: >-
           ./gradlew :core:test :audio:test :g2p:test :native:testDebugUnitTest
