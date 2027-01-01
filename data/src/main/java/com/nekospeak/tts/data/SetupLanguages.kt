@@ -54,6 +54,8 @@ object SetupLanguages {
                 )
             }
             kokoro[lang]?.let { offer("kokoro_v1.0", it) }
+            // Purpose: offer the dedicated Vietnamese VieNeu Nano model in onboarding, not only multilingual Supertonic.
+            if (lang == "vi") offer("vieneu_nano", SpeechModelDefaults.VIENEU_PRESETS.first())
             if (lang in SupertonicLocales.languages)
                 offer("supertonic", SupertonicLocales.voice("supertonic_M1", lang))
             if (lang == "en") {

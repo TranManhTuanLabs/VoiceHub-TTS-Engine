@@ -35,7 +35,12 @@ internal fun starterVoices(context: Context, modelId: String): List<VoiceDefinit
             } else if(modelId==com.nekospeak.tts.data.PhononLibrary.MULTI){
                 val available=com.nekospeak.tts.data.PhononLibrary.available(context).map{it.multiId}.toSet()
                 com.nekospeak.tts.data.VoiceDefinitions.getVoicesForModel(modelId).filter{it.id in available}
-            } else if (modelId == "kokoro_v1.0") {
+            } else if (modelId == "vieneu_nano") {
+        // Purpose: VieNeu presets are not in VoiceDefinitions, so onboarding needs them here to offer a selectable voice.
+        com.nekospeak.tts.data.SpeechModelDefaults.VIENEU_PRESETS.map { name ->
+            VoiceDefinition(name, name, "Unknown", "Vietnam", null, null, modelId)
+        }
+    } else if (modelId == "kokoro_v1.0") {
                 KokoroVoiceCatalog.getVoiceDefinitions(context)
             } else {
                 com.nekospeak.tts.data.VoiceDefinitions

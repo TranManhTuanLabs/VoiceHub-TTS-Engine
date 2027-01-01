@@ -210,7 +210,7 @@ internal fun OnboardingScreen(
         Modifier.fillMaxSize().statusBarsPadding().padding(horizontal = 20.dp, vertical = 12.dp),
     ) {
         Text(
-            "NekoSpeak   ·   ${page+1} of 3",
+            "VoiceHub   ·   ${page+1} of 3",
             style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.primary,
         )
@@ -323,9 +323,9 @@ internal fun OnboardingScreen(
                                     style = MaterialTheme.typography.titleMedium,
                                 )
                                 Text(
-                                    if (isDefault) "NekoSpeak is your preferred engine."
+                                    if (isDefault) "VoiceHub is your preferred engine."
                                     else
-                                        "Choose NekoSpeak in Android’s text-to-speech settings to use it in compatible readers.",
+                                        "Choose VoiceHub in Android’s text-to-speech settings to use it in compatible readers.",
                                     style = MaterialTheme.typography.bodyMedium,
                                 )
                                 TextButton(
