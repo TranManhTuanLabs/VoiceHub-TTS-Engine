@@ -77,15 +77,15 @@ class ServiceEnginesTest {
         val primary = Fake(); owner.reload("saved") { primary }; owner.awaitLoading(2000)
         val vieneu = Fake(); val paradee = Fake(); val third = Fake(); val fourth = Fake()
         // Alternating segments reuse both warm engines instead of reloading either.
-        owner.useRouted("vieneu") { vieneu } { assertSame(vieneu, it) }
-        owner.useRouted("paradee") { paradee } { assertSame(paradee, it) }
-        owner.useRouted("vieneu") { error("should not reload") } { assertSame(vieneu, it) }
-        owner.useRouted("paradee") { error("should not reload") } { assertSame(paradee, it) }
+        owner.useRouted("vieneu", { vieneu }) { assertSame(vieneu, it) }
+        owner.useRouted("paradee", { paradee }) { assertSame(paradee, it) }
+        owner.useRouted("vieneu", { error("should not reload") }) { assertSame(vieneu, it) }
+        owner.useRouted("paradee", { error("should not reload") }) { assertSame(paradee, it) }
         assertEquals(0, vieneu.releases.get()); assertEquals(0, paradee.releases.get())
         // Fill the cache, touch vieneu so paradee is least recently used, then overflow.
-        owner.useRouted("third") { third } { assertSame(third, it) }
-        owner.useRouted("vieneu") { error("should not reload") } { assertSame(vieneu, it) }
-        owner.useRouted("fourth") { fourth } { assertSame(fourth, it) }
+        owner.useRouted("third", { third }) { assertSame(third, it) }
+        owner.useRouted("vieneu", { error("should not reload") }) { assertSame(vieneu, it) }
+        owner.useRouted("fourth", { fourth }) { assertSame(fourth, it) }
         assertEquals(1, paradee.releases.get())
         assertEquals(0, vieneu.releases.get()); assertEquals(0, third.releases.get())
         assertEquals(0, fourth.releases.get()); assertEquals(0, primary.releases.get())
