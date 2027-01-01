@@ -67,7 +67,6 @@ android {
     buildTypes {
         debug {
             // Opt-in USB verification never overwrites the user’s active development TTS engine.
-            applicationIdSuffix = if (providers.gradleProperty("handsetQa").orNull == "true") ".handsetqa" else ".dev"
             enableUnitTestCoverage = true
             enableAndroidTestCoverage = true
         }
