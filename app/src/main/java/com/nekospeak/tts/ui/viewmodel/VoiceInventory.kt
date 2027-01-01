@@ -58,6 +58,15 @@ internal class VoiceInventory(private val context: Context, private val voiceDow
                     modelType = currentModel)
             } + NativeCloneVoices.ids(context,currentModel).map{id->Voice(id,NativeCloneVoices.name(context,currentModel,id) ?: "Custom voice", ReaderVoices.voiceIdToLanguageTag(id),"Unknown","",downloadState=DownloadState.Downloaded,modelType=currentModel,
                 isCloned=currentModel == NativeCloneVoices.REVERB || PhononLibrary.entries.none { it.localId == id })}
+            // Purpose: VieNeu preset voices shown for selection once model downloaded.
+            currentModel == "vieneu_nano" -> listOf(
+                "Minh Quân", "Adam", "Ái Hân", "Mỹ Duyên", "Đức Trí", "Hữu Quân",
+                "Xuân Tiên", "Mai Anh", "Trúc Ly", "Anh Khôi", "Mạnh Dũng",
+            ).map { name ->
+                Voice(name, name, "vi-VN", "Unknown", "Vietnam",
+                    downloadState = if (ModelRepository.isInstalled(context, currentModel)) DownloadState.Downloaded else DownloadState.NotDownloaded,
+                    modelType = currentModel)
+            }
             currentModel == "kitten_nano" -> {
                 kittenVoices
             }
