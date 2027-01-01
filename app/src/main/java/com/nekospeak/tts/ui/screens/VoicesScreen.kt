@@ -156,29 +156,26 @@ fun VoicesScreen(
         bottomBar = {
             // Test Speech Bar
             Surface(
-                tonalElevation = 8.dp,
-                shadowElevation = 8.dp,
+                tonalElevation = 2.dp,
+                shadowElevation = 2.dp,
             ) {
                 Row(
                     modifier =
                         Modifier
                             .fillMaxWidth()
-                            .padding(16.dp)
-                            .navigationBarsPadding()
-                            .imePadding(),
+                            .padding(horizontal = 12.dp, vertical = 6.dp).imePadding(),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     OutlinedTextField(
                         value = testText,
                         onValueChange = { testText = it },
-                        modifier = Modifier.weight(1f),
+                        modifier = Modifier.weight(1f).height(48.dp).testTag("sample-text"),
                         placeholder = { Text("Type to speak...") },
                         singleLine = true,
                         shape = RoundedCornerShape(12.dp),
                     )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    FilledIconButton(
-                        enabled = ttsReady && testText.isNotBlank(),
+                    Spacer(modifier = Modifier.width(6.dp))
+                    FilledIconButton(modifier = Modifier.size(40.dp).testTag("sample-play"), enabled = ttsReady && testText.isNotBlank(),
                         onClick = {
                             val voiceId = uiState.selectedVoiceId ?: prefs.currentVoice
                             // QUEUE_FLUSH replaces current speech without destroying the
