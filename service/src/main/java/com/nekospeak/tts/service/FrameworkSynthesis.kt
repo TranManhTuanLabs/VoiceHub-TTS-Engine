@@ -53,6 +53,25 @@ internal class FrameworkSynthesis(
         rendering?.stop()
     }
 
+    // Purpose: one diagnostic line per synthesis (tag NekoTtsService) so logcat shows whether
+    // routing overrode the selected model/voice for the text language, and what actually spoke.
+    private fun logSynthesisRoute(
+        reqId: Int,
+        selectedModel: String,
+        selectedVoice: String?,
+        requestedVoice: String?,
+        textLanguage: String?,
+        routedModel: String,
+        routedVoice: String?,
+    ) {
+        Log.i(
+            TAG,
+            "[$reqId] Synthesis route: selectedModel=$selectedModel, selectedVoice=$selectedVoice, " +
+                "requestedVoice=$requestedVoice, textLanguage=$textLanguage, " +
+                "routedModel=$routedModel, routedVoice=$routedVoice",
+        )
+    }
+
     fun synthesize(
         request: SynthesisRequest,
         callback: SynthesisCallback,
@@ -225,6 +244,16 @@ internal class FrameworkSynthesis(
                             if (spoke)
                                 previous = com.nekospeak.tts.data.ReaderVoiceChoice(id, voice)
                             if (spoke)
+                                logSynthesisRoute(
+                                    reqId = reqId,
+                                    selectedModel = selected,
+                                    selectedVoice = saved,
+                                    requestedVoice = request.voiceName,
+                                    textLanguage = lang,
+                                    routedModel = id,
+                                    routedVoice = voice,
+                                )
+                            if (spoke)
                                 Log.i(
                                     TAG,
                                     "[$reqId] Reader route: requested=${request.language}, language=$lang, model=$id, voice=$voice, chars=${segment.length}, range=${run.start}:${run.end}, frames=${span.frames}",
@@ -356,6 +385,15 @@ internal class FrameworkSynthesis(
                         locale = Locale.US,
                         isCancelled = { stopRequested || pipeline.isCancelled() },
                     )
+                logSynthesisRoute(
+                    reqId = reqId,
+                    selectedModel = selectedModel,
+                    selectedVoice = savedVoice,
+                    requestedVoice = request.voiceName,
+                    textLanguage = request.language,
+                    routedModel = EngineSelection.BUNDLED_PIPER,
+                    routedVoice = "en_US-amy-low",
+                )
                 fallbackEngine.synthesize(synthRequest, pipeline)
                 if (stopRequested || pipeline.isCancelled()) {
                     pipeline.error()
@@ -412,6 +450,15 @@ internal class FrameworkSynthesis(
             if (selectedModel.startsWith("basic:")) routedLanguage!!
             else normalizeLanguage(voiceIdToLanguageTag(voiceToUse ?: "af_heart"))
         onLanguage(language)
+        logSynthesisRoute(
+            reqId = reqId,
+            selectedModel = selectedModel,
+            selectedVoice = savedVoice,
+            requestedVoice = requestedVoice,
+            textLanguage = language,
+            routedModel = selectedModel,
+            routedVoice = voiceToUse,
+        )
 
         Log.i(
             TAG,
