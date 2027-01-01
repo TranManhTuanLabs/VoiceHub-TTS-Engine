@@ -101,7 +101,7 @@ class VieNeuEngine(
             // Purpose: open the sea-g2p dictionary through the JNI bridge.
             step = "open sea_g2p.bin via sea-g2p native library"
             check(SeaG2pNative.open(File(modelDir, "sea_g2p.bin").absolutePath)) {
-                "sea-g2p native library unavailable for this ABI"
+                "sea-g2p native library unavailable for this ABI: " + SeaG2pNative.lastError()
             }
             ready = true
         }.onFailure {
