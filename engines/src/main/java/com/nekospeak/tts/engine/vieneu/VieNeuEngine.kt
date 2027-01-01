@@ -374,7 +374,7 @@ class VieNeuEngine(
         }
     }
 
-    // Purpose: split into <=140-character sentence chunks (Nano limit).
+    // Purpose: split into <=60-character chunks (sentence/comma/space boundaries).
     private fun chunks(text: String): List<String> {
         val result = mutableListOf<String>()
         // Purpose: sentence split keeps prosody boundaries intact.
@@ -382,9 +382,18 @@ class VieNeuEngine(
             .map { it.trim() }.filter { it.isNotEmpty() }
         for (piece in pieces.ifEmpty { listOf(text.trim()) }) {
             var rest = piece
-            // Purpose: hard-split long sentences at the last space.
-            while (rest.length > 140) {
-                val cut = rest.lastIndexOf(' ', 140).takeIf { it > 0 } ?: 140
+            // Purpose: cap chunks at 60 chars so the first chunk (silent until fully
+            // synthesized) finishes sooner; prefer a sentence/comma boundary in the
+            // second half of the window, else the last space, else a hard cut.
+            while (rest.length > 60) {
+                val window = rest.substring(0, 60)
+                val punct = window.indices.lastOrNull {
+                    window[it] in ".!?…;:," && rest[it + 1].isWhitespace()
+                } ?: -1
+                val cut = when {
+                    punct >= 30 -> punct + 1
+                    else -> window.lastIndexOf(' ').takeIf { it > 0 } ?: 60
+                }
                 result += rest.substring(0, cut).trim()
                 rest = rest.substring(cut).trim()
             }

@@ -43,10 +43,12 @@ internal class FrameworkSynthesis(
     fun close() = reader.close()
 
     @Volatile private var stopRequested = false
+    // Purpose: reqId of the in-flight request, so stop() can log which one it hit.
+    @Volatile private var activeReqId = 0
     @Volatile private var activePipeline: SynthesisCallbackPipeline? = null
 
     fun stop() {
-        Log.d(TAG, "onStop called")
+        Log.i(TAG, "[$activeReqId] onStop called: stopRequested=true")
         stopRequested = true
         activePipeline?.stop()
         // Request engine to stop current generation
@@ -87,6 +89,7 @@ internal class FrameworkSynthesis(
         val savedVoice = prefsManager.currentVoice
         val preview = request.params.getString("${context.packageName}.previewVoice")
         val reqId = System.identityHashCode(request)
+        activeReqId = reqId
         Log.i(TAG, "[$reqId] onSynthesizeText received. Length: ${text.length} chars")
 
         stopRequested = false
