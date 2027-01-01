@@ -197,7 +197,9 @@ fun VoicesScreen(
                                         if (!success) {
                                             scope.launch {
                                                 snackbarHostState.showSnackbar(
-                                                    "Speech synthesis failed. Check that this engine is downloaded.",
+                                                    // Purpose: show the recorded exception class+message, not a generic guess.
+                                "Speech synthesis failed: ${com.nekospeak.tts.data.SynthesisDiagnostics.lastError ?: "Check that this engine is downloaded."}",
+                                duration = SnackbarDuration.Long,
                                                 )
                                             }
                                         }

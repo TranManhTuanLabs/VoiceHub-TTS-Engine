@@ -94,9 +94,17 @@ if (ANDROID_ABI STREQUAL "arm64-v8a" OR ANDROID_ABI STREQUAL "x86_64")
             ${OPEN_JTALK_HEADERS_DIR}/jpcommon
     )
 endif()
-# Purpose: build the VieNeu sea-g2p JNI wrapper only where the prebuilt Rust
-# sea-g2p library is packaged; other ABIs keep building without it.
-if (EXISTS ${CMAKE_SOURCE_DIR}/../jniLibs/${ANDROID_ABI}/libsea_g2p_rs.so)
-    add_library(vieneu_g2p SHARED sea_g2p_jni.c)
+# Purpose: build the VieNeu sea-g2p JNI wrapper unconditionally for arm64-v8a.
+# The EXISTS guard silently dropped libvieneu_g2p.so (and the APK had no
+# libsea_g2p_rs.so either), so preview failed with "sea-g2p native library
+# unavailable for this ABI". Resolve paths from this file's directory, not
+# CMAKE_SOURCE_DIR, and fail configure loudly if the CI-copied prebuilt is absent.
+if (ANDROID_ABI STREQUAL "arm64-v8a")
+    set(SEA_G2P_RS "${CMAKE_CURRENT_LIST_DIR}/../jniLibs/${ANDROID_ABI}/libsea_g2p_rs.so")
+    if (NOT EXISTS "${SEA_G2P_RS}")
+        message(FATAL_ERROR "VieNeu sea-g2p prebuilt missing: ${SEA_G2P_RS} (CI must copy libsea_g2p_rs.so into app/src/main/jniLibs/arm64-v8a/ before assemble)")
+    endif()
+    message(STATUS "VieNeu sea-g2p prebuilt: ${SEA_G2P_RS}")
+    add_library(vieneu_g2p SHARED "${CMAKE_CURRENT_LIST_DIR}/sea_g2p_jni.c")
     target_link_libraries(vieneu_g2p ${log-lib} dl)
 endif()

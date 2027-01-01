@@ -8,6 +8,7 @@ import android.speech.tts.TextToSpeech
 import android.util.Log
 import com.nekospeak.tts.data.EngineSelection
 import com.nekospeak.tts.data.PrefsManager
+import com.nekospeak.tts.data.SynthesisDiagnostics
 import com.nekospeak.tts.data.ReaderVoices.normalizeLanguage
 import com.nekospeak.tts.data.ReaderVoices.voiceIdToLanguageTag
 import com.nekospeak.tts.data.ReaderVoices.voiceIdToLocale
@@ -98,7 +99,13 @@ internal class FrameworkSynthesis(
             // Unlike saved settings this ID may come from another app. Do not pass arbitrary
             // file names or deprecated IDs (whose factory branch rewrites preferences).
             val candidate = com.nekospeak.tts.engine.EngineFactory.createRequestEngine(context, id)
-            if (runCatching { runBlocking { candidate.initialize() } }.getOrDefault(false))
+            // Purpose: do not swallow an explicit-engine initialize exception.
+            val initialized = runCatching { runBlocking { candidate.initialize() } }
+                .onFailure {
+                    Log.e(TAG, "[$reqId] Engine initialize failed model=$id: ${it.javaClass.name}: ${it.message}", it)
+                    SynthesisDiagnostics.record("Engine initialize failed model=$id", it)
+                }.getOrDefault(false)
+            if (initialized)
                 candidate
             else {
                 runCatching { candidate.release() }
@@ -107,6 +114,11 @@ internal class FrameworkSynthesis(
         }
         try {
             if (explicitModel != null && requestEngine == null) {
+                // Purpose: log/record why the engine is not ready instead of a bare error code.
+                Log.e(TAG, "[$reqId] Engine not initialized model=$selectedModel: ${SynthesisDiagnostics.lastError ?: "no initialize error recorded"}")
+                if (SynthesisDiagnostics.lastError == null) {
+                    SynthesisDiagnostics.record("IllegalStateException: engine not initialized model=$selectedModel")
+                }
                 callback.error(TextToSpeech.ERROR_NOT_INSTALLED_YET)
                 return
             }
@@ -284,6 +296,11 @@ internal class FrameworkSynthesis(
                     selectedModel in com.nekospeak.tts.data.SpeechModelIdentity.indicModels ||
                     com.nekospeak.tts.data.SpeechModelIdentity.from(selectedModel) == com.nekospeak.tts.data.SpeechModelIdentity.VieNeu
             ) {
+                // Purpose: log/record why the engine is not ready instead of a bare error code.
+                Log.e(TAG, "[$reqId] Engine not initialized model=$selectedModel: ${SynthesisDiagnostics.lastError ?: "no initialize error recorded"}")
+                if (SynthesisDiagnostics.lastError == null) {
+                    SynthesisDiagnostics.record("IllegalStateException: engine not initialized model=$selectedModel")
+                }
                 callback.error(TextToSpeech.ERROR_NOT_INSTALLED_YET)
                 callback.done()
                 return
@@ -446,7 +463,10 @@ internal class FrameworkSynthesis(
             }
             playback.stop()
         } catch (e: Exception) {
-            Log.e(TAG, "[$reqId] Synthesis error", e)
+            // Purpose: pipeline.error() only sends an int code; keep class+message for preview UI.
+            Log.e(TAG, "[$reqId] Synthesis error model=$selectedModel: ${e.javaClass.name}: ${e.message}", e)
+            SynthesisDiagnostics.record(e)
+            SupportLogStore.log(context, TAG, "[$reqId] Synthesis error model=$selectedModel", e)
             playback.stop()
             pipeline.error()
         } finally {

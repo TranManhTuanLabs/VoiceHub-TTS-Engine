@@ -5,6 +5,7 @@ import android.content.Context
 import android.util.Log
 import com.google.gson.JsonParser
 import com.nekospeak.tts.data.EngineSettings
+import com.nekospeak.tts.data.SynthesisDiagnostics
 import com.nekospeak.tts.engine.OnnxSessions
 import com.nekospeak.tts.engine.SynthesisRequest
 import com.nekospeak.tts.engine.TtsAudioSink
@@ -73,29 +74,47 @@ class VieNeuEngine(
             "codec_decoder.onnx", "config.json", "constants.npz",
             "voices_v3_nano.json", "sea_g2p.bin",
         )
-        if (required.any { !File(modelDir, it).isFile }) return@withContext false
+        // Purpose: name the missing file(s); returning false alone hid why preview failed.
+        val missing = required.filter { !File(modelDir, it).isFile }
+        if (missing.isNotEmpty()) {
+            val detail = "VieNeu initialize failed: missing required file(s) $missing in $modelDir"
+            Log.e(TAG, detail)
+            SynthesisDiagnostics.record("IllegalStateException: $detail")
+            return@withContext false
+        }
+        // Purpose: track the step so a failure log names the file/graph that broke.
+        var step = "parse config.json"
         runCatching {
             // Purpose: parse config, presets and constants once.
             parseConfig(File(modelDir, "config.json"))
+            step = "parse voices_v3_nano.json"
             parsePresets(File(modelDir, "voices_v3_nano.json"))
+            step = "read constants.npz null_spk.npy"
             nullSpeaker = readNpzFloats(File(modelDir, "constants.npz"), "null_spk.npy")
+            step = "read constants.npz null_style.npy"
             nullStyle = readNpzFloats(File(modelDir, "constants.npz"), "null_style.npy")
             // Purpose: open the four graphs through the shared session pool.
             for (name in GRAPHS) {
+                step = "open graph $name.onnx"
                 sessions.getOrCreateSession("vieneu_$name", File(modelDir, "$name.onnx"), settings.cpuThreads)
             }
             // Purpose: open the sea-g2p dictionary through the JNI bridge.
+            step = "open sea_g2p.bin via sea-g2p native library"
             check(SeaG2pNative.open(File(modelDir, "sea_g2p.bin").absolutePath)) {
                 "sea-g2p native library unavailable for this ABI"
             }
             ready = true
-        }.onFailure { Log.e(TAG, "VieNeu initialize failed", it) }
+        }.onFailure {
+            // Purpose: surface step + exception class/message, not a generic failure.
+            Log.e(TAG, "VieNeu initialize failed at step: $step: ${it.javaClass.name}: ${it.message}", it)
+            SynthesisDiagnostics.record("VieNeu initialize failed at step: $step", it)
+        }
         ready
     }
 
     override suspend fun synthesize(request: SynthesisRequest, sink: TtsAudioSink) {
         check(ready || initialize()) {
-            "VieNeu model not downloaded yet. Open VoiceHub and download VieNeu Nano first."
+            "VieNeu model not ready: ${SynthesisDiagnostics.lastError ?: "not downloaded yet; download VieNeu Nano first"}"
         }
         stopped = false
         withContext(Dispatchers.Default) {

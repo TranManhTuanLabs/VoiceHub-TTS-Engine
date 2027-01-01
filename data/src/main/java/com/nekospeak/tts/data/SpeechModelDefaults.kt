@@ -81,3 +81,22 @@ object SpeechModelDefaults {
             SpeechModelIdentity.RemovedOmniVoice, SpeechModelIdentity.Unknown -> "Model-specific text processing."
         }
 }
+
+// Purpose: Android TTS returns only an int error code to the preview UI, so keep the
+// last real synthesis cause in-process (the service has no separate android:process)
+// for the Voices snackbar to show instead of a generic "check download" message.
+object SynthesisDiagnostics {
+    @Volatile var lastError: String? = null
+
+    fun record(detail: String) {
+        lastError = detail
+    }
+
+    fun record(detail: String, throwable: Throwable) {
+        lastError = "$detail: ${throwable.javaClass.name}: ${throwable.message ?: "(no message)"}"
+    }
+
+    fun record(throwable: Throwable) {
+        lastError = "${throwable.javaClass.name}: ${throwable.message ?: "(no message)"}"
+    }
+}

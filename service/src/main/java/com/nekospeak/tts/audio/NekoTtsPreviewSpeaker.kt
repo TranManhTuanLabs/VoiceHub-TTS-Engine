@@ -4,7 +4,9 @@ import android.content.Context
 import android.os.Bundle
 import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
+import android.util.Log
 import com.nekospeak.tts.data.PrefsManager
+import com.nekospeak.tts.data.SynthesisDiagnostics
 
 /**
  * Plays in-app voice previews on the user-selected audio stream.
@@ -29,6 +31,8 @@ object NekoTtsPreviewSpeaker {
         onFinished: (Boolean) -> Unit = {},
     ): Int {
         if (tts == null || text.isBlank()) return TextToSpeech.ERROR
+        // Purpose: clear any stale cause so the snackbar shows this preview's error.
+        SynthesisDiagnostics.lastError = null
 
         val audioStream = NekoAudioStream.fromPref(prefs.audioStream)
         val id = routes.begin(tts) {
@@ -53,6 +57,8 @@ object NekoTtsPreviewSpeaker {
                     utteranceId: String?,
                     errorCode: Int,
                 ) {
+                    // Purpose: Android gives only errorCode; log it with the recorded cause.
+                    Log.e("NekoTtsService", "Preview synthesis failed errorCode=$errorCode: ${SynthesisDiagnostics.lastError}")
                     if (utteranceId == id && routes.finish(tts, id)) onFinished(false)
                 }
 
