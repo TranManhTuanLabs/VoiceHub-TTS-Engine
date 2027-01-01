@@ -65,12 +65,15 @@ internal class FrameworkSynthesis(
         textLanguage: String?,
         routedModel: String,
         routedVoice: String?,
+        speechRate: Int,
+        pitch: Int,
     ) {
         Log.i(
             TAG,
             "[$reqId] Synthesis route: selectedModel=$selectedModel, selectedVoice=$selectedVoice, " +
                 "requestedVoice=$requestedVoice, textLanguage=$textLanguage, " +
-                "routedModel=$routedModel, routedVoice=$routedVoice",
+                "routedModel=$routedModel, routedVoice=$routedVoice, " +
+            "speechRate=$speechRate, pitch=$pitch",
         )
     }
 
@@ -255,6 +258,8 @@ internal class FrameworkSynthesis(
                                     textLanguage = lang,
                                     routedModel = id,
                                     routedVoice = voice,
+                                    speechRate = request.speechRate,
+                                    pitch = request.pitch,
                                 )
                             if (spoke)
                                 Log.i(
@@ -396,6 +401,8 @@ internal class FrameworkSynthesis(
                     textLanguage = request.language,
                     routedModel = EngineSelection.BUNDLED_PIPER,
                     routedVoice = "en_US-amy-low",
+                    speechRate = request.speechRate,
+                    pitch = request.pitch,
                 )
                 fallbackEngine.synthesize(synthRequest, pipeline)
                 if (stopRequested || pipeline.isCancelled()) {
@@ -461,6 +468,8 @@ internal class FrameworkSynthesis(
             textLanguage = language,
             routedModel = selectedModel,
             routedVoice = voiceToUse,
+            speechRate = request.speechRate,
+            pitch = request.pitch,
         )
 
         Log.i(
