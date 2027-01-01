@@ -7,6 +7,9 @@ plugins {
     id("jacoco")
 }
 
+// CI builds carry the run number in versionCode/versionName so each pre-release APK is distinct and installable as an update.
+val ciRun = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull()
+
 android {
     namespace = "com.nekospeak.tts"
     compileSdk { version = release(37) { minorApiLevel = 2 } }
@@ -15,8 +18,8 @@ android {
         applicationId = "com.tranmanhtuanlabs.voicehub"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = ciRun ?: 1
+        versionName = if (ciRun != null) "0.1.0-$ciRun" else "0.1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {

@@ -227,7 +227,7 @@ fun SettingsScreen(navController: NavController) {
                 ListItem(
                     headlineContent = { Text("VoiceHub Engine") },
                     supportingContent = {
-                        Text("Version ${com.nekospeak.tts.BuildConfig.VERSION_NAME} · based on NekoSpeak (MIT) · Check for updates: github.com/TranManhTuanLabs/VoiceHub-Engine/releases")
+                        Text("Version ${com.nekospeak.tts.BuildConfig.VERSION_NAME} · based on NekoSpeak (MIT) · Check for updates: github.com/TranManhTuanLabs/VoiceHub-TTS-Engine/releases")
                     },
                 )
 
