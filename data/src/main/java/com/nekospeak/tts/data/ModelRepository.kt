@@ -202,7 +202,28 @@ object ModelRepository {
                 version = "3",
             ),
             // VieNeu Nano: model downloads in-app on demand, never bundled. Clone voice is v1.1, not v1.
-            ModelInfo("vieneu_nano", "VieNeu Nano · Vietnamese", "Vietnamese local voice (Apache-2.0 model). Downloads in-app on first use (~280 MB), runs offline via ONNX Runtime. Voice cloning arrives in v1.1.", listOf(ModelFile("vieneu/text_encoder.onnx", "https://huggingface.co/pnnbao-ump/VieNeu-TTS-v3-Nano/resolve/main/text_encoder.onnx", "text_encoder.onnx"), ModelFile("vieneu/duration_predictor.onnx", "https://huggingface.co/pnnbao-ump/VieNeu-TTS-v3-Nano/resolve/main/duration_predictor.onnx", "duration_predictor.onnx"), ModelFile("vieneu/vector_estimator.onnx", "https://huggingface.co/pnnbao-ump/VieNeu-TTS-v3-Nano/resolve/main/vector_estimator.onnx", "vector_estimator.onnx"), ModelFile("vieneu/codec_decoder.onnx", "https://huggingface.co/pnnbao-ump/VieNeu-TTS-v3-Nano/resolve/main/codec_decoder.onnx", "codec_decoder.onnx"), ModelFile("vieneu/config.json", "https://huggingface.co/pnnbao-ump/VieNeu-TTS-v3-Nano/resolve/main/config.json", "config.json"), ModelFile("vieneu/constants.npz", "https://huggingface.co/pnnbao-ump/VieNeu-TTS-v3-Nano/resolve/main/constants.npz", "constants.npz")), version = "v3-nano"),
+            ModelInfo("vieneu_nano", "VieNeu Nano · Vietnamese", "Vietnamese local voice (Apache-2.0 model). Downloads in-app on first use (~280 MB), runs offline via ONNX Runtime. Voice cloning arrives in v1.1.", listOf(
+    "text_encoder.onnx", "duration_predictor.onnx",
+    "vector_estimator.onnx", "codec_decoder.onnx",
+    "config.json", "constants.npz",
+).map { name ->
+    ModelFile(
+        "vieneu/$name",
+        "https://huggingface.co/pnnbao-ump/VieNeu-TTS-v3-Nano/resolve/main/$name",
+        name,
+    )
+} + listOf(
+    ModelFile(
+        "vieneu/voices_v3_nano.json",
+        "https://raw.githubusercontent.com/pnnbao97/VieNeu-TTS/main/src/vieneu/assets/voices_v3_nano.json",
+        "voices_v3_nano.json",
+    ),
+    ModelFile(
+        "vieneu/sea_g2p.bin",
+        "https://raw.githubusercontent.com/pnnbao97/sea-g2p/3c5acd8135d64c4ce62ebe965c70c67fd9d01d1c/python/sea_g2p/sea_g2p.bin",
+        "sea_g2p.bin",
+    ),
+), version = "v3-nano"),
         ) + IndicCatalog.models + MithiCatalog.models
 
     val speechModels = models.filter { it.isSpeechEngine }
