@@ -155,7 +155,7 @@ class NekoTtsService :
                 // Critical pressure: clear all caches
                 Log.w(TAG, "Memory pressure critical - clearing all G2P caches")
                 g2pCache.clear()
-                serviceScope.launch { engines.dropAlternate() }
+                serviceScope.launch { engines.dropRouted() }
             }
         }
     }
