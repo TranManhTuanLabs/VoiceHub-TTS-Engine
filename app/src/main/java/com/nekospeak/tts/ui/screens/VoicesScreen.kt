@@ -47,7 +47,7 @@ fun VoicesScreen(
 
     // Test Speech State
     val previewModel = uiState.model ?: prefs.currentModel
-    var testText by remember(previewModel) { mutableStateOf(com.nekospeak.tts.data.IndicSamples.byLanguage[previewModel.removePrefix("indic_tiny_")] ?: "Hello, I am NekoSpeak.") }
+    var testText by remember { mutableStateOf(prefs.sampleText ?: com.nekospeak.tts.data.IndicSamples.byLanguage[previewModel.removePrefix("indic_tiny_")] ?: "Hello, I am NekoSpeak.") }; val focusManager = androidx.compose.ui.platform.LocalFocusManager.current
     var tts: TextToSpeech? by remember { mutableStateOf(null) }
     var ttsReady by remember { mutableStateOf(false) }
     var ttsInitFailed by remember { mutableStateOf(false) }
@@ -86,10 +86,7 @@ fun VoicesScreen(
     LaunchedEffect(ttsInitFailed) {
         if (ttsInitFailed) snackbarHostState.showSnackbar("Could not connect to NekoSpeak's speech service. Reopen Voices to retry.")
     }
-    // Loading a catalog is read-only. Only a user selection may change speech preferences.
-    LaunchedEffect(uiState.selectedVoiceId) {
-        uiState.selectedVoiceId?.let { testText = viewModel.getSampleTextForVoice(it) }
-    }
+    
 
     // Handle pending voice clone from VoiceRecorderScreen
     LaunchedEffect(pendingVoiceCloneData) {
@@ -153,68 +150,6 @@ fun VoicesScreen(
                 },
             )
         },
-        bottomBar = {
-            // Test Speech Bar
-            Surface(
-                tonalElevation = 2.dp,
-                shadowElevation = 2.dp,
-            ) {
-                Row(
-                    modifier =
-                        Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 12.dp, vertical = 6.dp).imePadding(),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    OutlinedTextField(
-                        value = testText,
-                        onValueChange = { testText = it },
-                        modifier = Modifier.weight(1f).height(48.dp).testTag("sample-text"),
-                        placeholder = { Text("Type to speak...") },
-                        singleLine = true,
-                        shape = RoundedCornerShape(12.dp),
-                    )
-                    Spacer(modifier = Modifier.width(6.dp))
-                    FilledIconButton(modifier = Modifier.size(40.dp).testTag("sample-play"), enabled = ttsReady && testText.isNotBlank(),
-                        onClick = {
-                            val voiceId = uiState.selectedVoiceId ?: prefs.currentVoice
-                            // QUEUE_FLUSH replaces current speech without destroying the
-                            // initialized client and racing its asynchronous reconnection.
-                            // Route the preview through the user-selected audio stream
-                            // (adapted from sriharshaguthikonda/NekoSpeak; issue #19)
-                            val speakResult =
-                                com.nekospeak.tts.audio.NekoTtsPreviewSpeaker.speak(
-                                    context = context,
-                                    prefs = prefs,
-                                    tts = tts,
-                                    text = testText,
-                                    voiceId = voiceId,
-                                    modelId = previewModel.takeIf { it == PhononImport.ID || it == PhononLibrary.MULTI },
-                                    onFinished = { success ->
-                                        if (!success) {
-                                            scope.launch {
-                                                snackbarHostState.showSnackbar(
-                                                    // Purpose: show the recorded exception class+message, not a generic guess.
-                                "Speech synthesis failed: ${com.nekospeak.tts.data.SynthesisDiagnostics.lastError ?: "Check that this engine is downloaded."}",
-                                duration = SnackbarDuration.Long,
-                                                )
-                                            }
-                                        }
-                                    },
-                                )
-
-                            if (speakResult == TextToSpeech.ERROR) {
-                                scope.launch {
-                                    snackbarHostState.showSnackbar("Unable to play preview speech")
-                                }
-                            }
-                        },
-                    ) {
-                        Icon(Icons.Default.PlayArrow, "Speak")
-                    }
-                }
-            }
-        },
     ) { paddingValues ->
         Column(
             modifier =
@@ -231,26 +166,7 @@ fun VoicesScreen(
             }
             AutoswitchVoicesSection { navController.navigate(com.nekospeak.tts.ui.navigation.Screen.ReaderOverrides.route) }
 
-            // Search Bar
-            OutlinedTextField(
-                value = uiState.searchQuery,
-                onValueChange = viewModel::updateSearchQuery,
-                modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 8.dp),
-                placeholder = { Text("Search voices...") },
-                leadingIcon = { Icon(Icons.Default.Search, null) },
-                trailingIcon = {
-                    if (uiState.searchQuery.isNotEmpty()) {
-                        IconButton(onClick = { viewModel.updateSearchQuery("") }) {
-                            Icon(Icons.Default.Clear, null)
-                        }
-                    }
-                },
-                singleLine = true,
-                shape = RoundedCornerShape(12.dp),
-            )
+            Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) { OutlinedTextField(value = uiState.searchQuery, onValueChange = viewModel::updateSearchQuery, modifier = Modifier.weight(1f).height(48.dp).testTag("voice-search"), placeholder = { Text("Search voices...") }, leadingIcon = { Icon(Icons.Default.Search, null) }, trailingIcon = { if (uiState.searchQuery.isNotEmpty()) IconButton(onClick = { viewModel.updateSearchQuery("") }) { Icon(Icons.Default.Clear, null) } }, singleLine = true, shape = RoundedCornerShape(12.dp)); OutlinedTextField(value = testText, onValueChange = { testText = it }, modifier = Modifier.weight(1f).height(48.dp).testTag("sample-text"), placeholder = { Text("Type to speak...") }, singleLine = true, keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(imeAction = androidx.compose.ui.text.input.ImeAction.Done), keyboardActions = androidx.compose.foundation.text.KeyboardActions(onDone = { prefs.sampleText = testText; focusManager.clearFocus() }), shape = RoundedCornerShape(12.dp)); FilledIconButton(modifier = Modifier.size(40.dp).testTag("sample-play"), enabled = ttsReady && testText.isNotBlank(), onClick = { val voiceId = uiState.selectedVoiceId ?: prefs.currentVoice; val speakResult = com.nekospeak.tts.audio.NekoTtsPreviewSpeaker.speak(context = context, prefs = prefs, tts = tts, text = testText, voiceId = voiceId, modelId = previewModel.takeIf { it == PhononImport.ID || it == PhononLibrary.MULTI }, onFinished = { success -> if (!success) scope.launch { snackbarHostState.showSnackbar("Speech synthesis failed: ${com.nekospeak.tts.data.SynthesisDiagnostics.lastError ?: "Check that this engine is downloaded."}", duration = SnackbarDuration.Long) } }); if (speakResult == TextToSpeech.ERROR) scope.launch { snackbarHostState.showSnackbar("Unable to play preview speech") } }) { Icon(Icons.Default.PlayArrow, "Speak") } }
 
             // Filters Row
             Row(
