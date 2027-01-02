@@ -27,6 +27,30 @@ object SupportShareHelper {
         context.startActivity(chooser)
     }
 
+    // Purpose: share recent diagnostic route log as a plain txt file.
+    fun shareDiagnosticLog(context: Context) {
+        val source = SupportLogStore.getLogFile(context)
+        require(source.exists() && source.length() > 0) { "No diagnostic log yet" }
+        val dir = File(context.cacheDir, "support_reports").apply { mkdirs() }
+        val out = File(dir, "voicehub-diagnostic-log.txt")
+        val header = "VoiceHub ${BuildConfig.VERSION_NAME} diagnostic log\n\n"
+        out.writeText(header + source.readText().takeLast(200_000))
+        val uri = FileProvider.getUriForFile(
+            context,
+            "${BuildConfig.APPLICATION_ID}.fileprovider",
+            out
+        )
+        val sendIntent = Intent(Intent.ACTION_SEND).apply {
+            type = "text/plain"
+            putExtra(Intent.EXTRA_SUBJECT, "VoiceHub diagnostic log")
+            putExtra(Intent.EXTRA_STREAM, uri)
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        }
+        val chooser = Intent.createChooser(sendIntent, "Share diagnostic log")
+        chooser.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        context.startActivity(chooser)
+    }
+
     fun openIssue(context: Context, reportFileName: String?) {
         val uri = SupportIssueLinkBuilder.buildIssueUri(context, reportFileName)
         val intent = Intent(Intent.ACTION_VIEW, uri).apply {

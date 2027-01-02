@@ -68,12 +68,21 @@ internal class FrameworkSynthesis(
         speechRate: Int,
         pitch: Int,
     ) {
+        // Purpose: persist route line so Settings can export it as diagnostic txt.
         Log.i(
             TAG,
             "[$reqId] Synthesis route: selectedModel=$selectedModel, selectedVoice=$selectedVoice, " +
                 "requestedVoice=$requestedVoice, textLanguage=$textLanguage, " +
                 "routedModel=$routedModel, routedVoice=$routedVoice, " +
             "speechRate=$speechRate, pitch=$pitch",
+        )
+        SupportLogStore.log(
+            context,
+            TAG,
+            "[$reqId] Synthesis route: selectedModel=$selectedModel, selectedVoice=$selectedVoice, " +
+                "requestedVoice=$requestedVoice, textLanguage=$textLanguage, " +
+                "routedModel=$routedModel, routedVoice=$routedVoice, " +
+                "speechRate=$speechRate, pitch=$pitch",
         )
     }
 
@@ -261,11 +270,18 @@ internal class FrameworkSynthesis(
                                     speechRate = request.speechRate,
                                     pitch = request.pitch,
                                 )
-                            if (spoke)
+                            if (spoke) {
                                 Log.i(
                                     TAG,
                                     "[$reqId] Reader route: requested=${request.language}, language=$lang, model=$id, voice=$voice, chars=${segment.length}, range=${run.start}:${run.end}, frames=${span.frames}",
                                 )
+                                // Purpose: persist reader route for diagnostic txt export.
+                                SupportLogStore.log(
+                                    context,
+                                    TAG,
+                                    "[$reqId] Reader route: requested=${request.language}, language=$lang, model=$id, voice=$voice, chars=${segment.length}, range=${run.start}:${run.end}, frames=${span.frames}",
+                                )
+                            }
                         }
                     } catch (e: Exception) {
                         if (

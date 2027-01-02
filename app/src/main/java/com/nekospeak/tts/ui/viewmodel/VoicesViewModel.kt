@@ -159,6 +159,8 @@ class VoicesViewModel(
             lastLoadedModel = currentModel
             val revision = ++catalogVersion
             val (loaded, canClone) = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                // Purpose: list only the selected model's voices; other-language
+                // autoswitch voices are chosen in the Autoswitch voices section.
                 val rows = inventory.load(currentModel)
                 (if (currentModel.startsWith("piper")) inventory.piperStatuses(rows) else rows) to
                     (currentModel == "pocket_v1" && com.nekospeak.tts.data.ModelRepository.isInstalled(context,currentModel))
@@ -186,8 +188,8 @@ class VoicesViewModel(
                 it.copy(
                     isLoading = false,
                     model = currentModel, canClone = canClone,
-                    availableLanguages = allVoices.map { v -> v.language }.distinct().sorted(),
-                    availableRegions = allVoices.map { v -> v.region }.distinct().sorted(),
+                    availableLanguages = allVoices.map { v -> v.language }.filter { it.isNotBlank() }.distinct().sorted(),
+                    availableRegions = allVoices.map { v -> v.region }.filter { it.isNotBlank() }.distinct().sorted(),
                     // Extract quality from Piper voice names (e.g., "Amy (low)" -> "low")
                     availableQualities =
                         allVoices

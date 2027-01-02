@@ -20,11 +20,13 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import com.nekospeak.tts.data.PhononImport
 import com.nekospeak.tts.data.PhononLibrary
 import com.nekospeak.tts.data.PrefsManager
+import com.nekospeak.tts.ui.components.SamplePlayButton
 import com.nekospeak.tts.ui.components.VoiceCard
 import com.nekospeak.tts.ui.viewmodel.Voice
 import com.nekospeak.tts.ui.viewmodel.VoicesViewModel
@@ -154,7 +156,8 @@ fun VoicesScreen(
             }
             AutoswitchVoicesSection { navController.navigate(com.nekospeak.tts.ui.navigation.Screen.ReaderOverrides.route) }
 
-            Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) { OutlinedTextField(value = uiState.searchQuery, onValueChange = viewModel::updateSearchQuery, modifier = Modifier.weight(1f).height(48.dp).testTag("voice-search"), placeholder = { Text("Search voices...") }, leadingIcon = { Icon(Icons.Default.Search, null) }, trailingIcon = { if (uiState.searchQuery.isNotEmpty()) IconButton(onClick = { viewModel.updateSearchQuery("") }) { Icon(Icons.Default.Clear, null) } }, singleLine = true, shape = RoundedCornerShape(12.dp)); OutlinedTextField(value = testText, onValueChange = { testText = it }, modifier = Modifier.weight(1f).height(48.dp).testTag("sample-text"), placeholder = { Text("Type to speak...") }, singleLine = true, keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(imeAction = androidx.compose.ui.text.input.ImeAction.Done), keyboardActions = androidx.compose.foundation.text.KeyboardActions(onDone = { prefs.sampleText = testText; focusManager.clearFocus() }), shape = RoundedCornerShape(12.dp)); FilledIconButton(modifier = Modifier.size(40.dp).testTag("sample-play"), enabled = ttsReady && testText.isNotBlank(), onClick = { val voiceId = uiState.selectedVoiceId ?: prefs.currentVoice; val speakResult = com.nekospeak.tts.audio.NekoTtsPreviewSpeaker.speak(context = context, prefs = prefs, tts = tts, text = testText, voiceId = voiceId, modelId = previewModel.takeIf { it == PhononImport.ID || it == PhononLibrary.MULTI }, onFinished = { success -> if (!success) scope.launch { snackbarHostState.showSnackbar("Speech synthesis failed: ${com.nekospeak.tts.data.SynthesisDiagnostics.lastError ?: "Check that this engine is downloaded."}", duration = SnackbarDuration.Long) } }); if (speakResult == TextToSpeech.ERROR) scope.launch { snackbarHostState.showSnackbar("Unable to play preview speech") } }) { Icon(Icons.Default.PlayArrow, "Speak") } }
+            // Purpose: compact play/sample/search row; 14sp/18sp text fits 48dp fields without clipping.
+            Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) { SamplePlayButton(modifier = Modifier.testTag("sample-play"), enabled = ttsReady && testText.isNotBlank(), onClick = { val voiceId = uiState.selectedVoiceId ?: prefs.currentVoice; val speakResult = com.nekospeak.tts.audio.NekoTtsPreviewSpeaker.speak(context = context, prefs = prefs, tts = tts, text = testText, voiceId = voiceId, modelId = previewModel.takeIf { it == PhononImport.ID || it == PhononLibrary.MULTI }, onFinished = { success -> if (!success) scope.launch { snackbarHostState.showSnackbar("Speech synthesis failed: ${com.nekospeak.tts.data.SynthesisDiagnostics.lastError ?: "Check that this engine is downloaded."}", duration = SnackbarDuration.Long) } }); if (speakResult == TextToSpeech.ERROR) scope.launch { snackbarHostState.showSnackbar("Unable to play preview speech") } }); OutlinedTextField(value = testText, onValueChange = { testText = it }, modifier = Modifier.weight(1f).height(48.dp).testTag("sample-text"), placeholder = { Text("Type to speak...", style = androidx.compose.ui.text.TextStyle(fontSize = 14.sp, lineHeight = 18.sp)) }, textStyle = androidx.compose.ui.text.TextStyle(fontSize = 14.sp, lineHeight = 18.sp), singleLine = true, keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(imeAction = androidx.compose.ui.text.input.ImeAction.Done), keyboardActions = androidx.compose.foundation.text.KeyboardActions(onDone = { prefs.sampleText = testText; focusManager.clearFocus() }), shape = RoundedCornerShape(12.dp)); OutlinedTextField(value = uiState.searchQuery, onValueChange = viewModel::updateSearchQuery, modifier = Modifier.weight(1f).height(48.dp).testTag("voice-search"), placeholder = { Text("Search voices...", style = androidx.compose.ui.text.TextStyle(fontSize = 14.sp, lineHeight = 18.sp)) }, textStyle = androidx.compose.ui.text.TextStyle(fontSize = 14.sp, lineHeight = 18.sp), leadingIcon = { Icon(Icons.Default.Search, null, modifier = Modifier.size(20.dp)) }, trailingIcon = { if (uiState.searchQuery.isNotEmpty()) IconButton(onClick = { viewModel.updateSearchQuery("") }) { Icon(Icons.Default.Clear, null) } }, singleLine = true, shape = RoundedCornerShape(12.dp)) }
 
             // Filters Row
             Row(
@@ -176,7 +179,7 @@ fun VoicesScreen(
                 FilterChip(
                     selected = uiState.selectedLanguage != null,
                     onClick = { showLanguageModal = true },
-                    label = { Text(uiState.selectedLanguage ?: "Language") },
+                    label = { Text(uiState.selectedLanguage?.let { languageDisplayName(it) } ?: "Language") },
                     trailingIcon = { Icon(Icons.Default.KeyboardArrowDown, null, modifier = Modifier.size(16.dp)) },
                 )
 
@@ -267,6 +270,8 @@ fun VoicesScreen(
                             voice = voice,
                             isSelected = voice.id == uiState.selectedVoiceId,
                             onVoiceSelected = { viewModel.selectVoice(voice.id) },
+                            // Purpose: per-voice play shortcut speaks the sample with this voice.
+                            onPlay = if (ttsReady && testText.isNotBlank()) ({ val r = com.nekospeak.tts.audio.NekoTtsPreviewSpeaker.speak(context = context, prefs = prefs, tts = tts, text = testText, voiceId = voice.id, modelId = voice.modelType.takeIf { it.isNotBlank() }, onFinished = { success -> if (!success) scope.launch { snackbarHostState.showSnackbar("Speech synthesis failed: ${com.nekospeak.tts.data.SynthesisDiagnostics.lastError ?: "Check that this engine is downloaded."}", duration = SnackbarDuration.Long) } }); if (r == TextToSpeech.ERROR) scope.launch { snackbarHostState.showSnackbar("Unable to play preview speech") } }) else null,
                             onDownload = {
                                 if (voice.metadata != null || (voice.id.startsWith("celebrity_") &&
                                     com.nekospeak.tts.data.ModelRepository.isInstalled(context, "pocket_v1")))
@@ -345,7 +350,7 @@ fun VoicesScreen(
                                         showLanguageModal = false
                                     },
                                 )
-                                Text(lang, style = MaterialTheme.typography.bodyLarge)
+                                Text(languageDisplayName(lang), style = MaterialTheme.typography.bodyLarge)
                             }
                         }
                     }
@@ -542,4 +547,11 @@ fun VoicesScreen(
             )
         }
     }
+}
+
+// Purpose: show filter languages as names (English, Vietnamese) instead of raw tags.
+private fun languageDisplayName(tag: String): String {
+    val locale = Locale.forLanguageTag(tag.replace('_', '-'))
+    val name = locale.getDisplayLanguage(Locale.ENGLISH)
+    return if (name.isBlank() || name == tag) tag else name.replaceFirstChar { it.uppercase() } + " (" + tag + ")"
 }

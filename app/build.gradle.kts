@@ -100,7 +100,7 @@ android {
     }
 
     // Temporarily excluded from APK packaging for a lighter test APK (assets stay in repo; code cleanup later):
-    androidResources { ignoreAssetsPattern = "!espeak-ng-data:!<dir>open_jtalk_dic:!<dir>piper:!<dir>misaki" }
+    androidResources { ignoreAssetsPattern = "!espeak-ng-data:!<dir>open_jtalk_dic:!<dir>piper:!<dir>misaki:!<dir>paradee:!<dir>mithi_tiny" }
 
     packaging {
         // The signed Reverb PIE is launched from the read-only native library directory.

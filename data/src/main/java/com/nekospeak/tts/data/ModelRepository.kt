@@ -64,7 +64,7 @@ object ModelRepository {
     private val paradee = ModelInfo(
         id = SpeechModelIdentity.PARADEE_ENGLISH_ID,
         name = "Paradee 8M v1.3",
-        description = "8.5 MB INT8 model · eight embedded presets · English (US/UK), French, Spanish and Hindi. 24 kHz audio.",
+        description = "sahilmahendrakar · Apache-2.0 · 8.5 MB download · INT8 model · eight embedded presets · English (US/UK), French, Spanish and Hindi. 24 kHz audio.",
         version = "1.3",
         files = listOf("config.json", "onnx/paradee_int8.onnx").map { relative ->
             ModelFile("$PARADEE_DIRECTORY/$relative", "https://huggingface.co/sahilmahendrakar/Paradee-8M-v1.3/resolve/b569f5efb789af5ba643a44af348427242ceb784/$relative", relative)
@@ -275,7 +275,8 @@ object ModelRepository {
             }.getOrDefault(false)
     }
 
-    fun isBundled(modelId: String) = modelId == SpeechModelIdentity.PARADEE_ENGLISH_ID || modelId == "mithi_tiny"
+    // Purpose: Paradee and Mithi Tiny are external downloads now, not bundled in the APK.
+    fun isBundled(modelId: String) = false
 
     fun isInstalled(
         context: Context,

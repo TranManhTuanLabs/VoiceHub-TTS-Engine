@@ -17,7 +17,7 @@ object EngineProviders {
         SpeechModelIdentity.IndicTiny to { c, id, _, sessions -> com.nekospeak.tts.engine.indic.IndicTinyEngine(c, sessions, id) },
         SpeechModelIdentity.Kitten2 to { c, id, s, sessions -> com.nekospeak.tts.engine.kitten2.Kitten2Engine(c, sessions, id, s.cpuThreads) },
         SpeechModelIdentity.ParadeeEnglish to { c, _, _, sessions -> com.nekospeak.tts.engine.paradee.ParadeeEngine(c,
-            java.io.File(c.filesDir, com.nekospeak.tts.data.ModelRepository.PARADEE_DIRECTORY), bundled = true, sessions = sessions) },
+            java.io.File(c.filesDir, com.nekospeak.tts.data.ModelRepository.PARADEE_DIRECTORY), bundled = false, sessions = sessions) },
         SpeechModelIdentity.PiperVoice to piper, SpeechModelIdentity.LegacyPiper to piper,
         SpeechModelIdentity.Pocket to { c, _, s, sessions -> PocketTtsEngine(c, prefs = s, sessions = sessions) },
         SpeechModelIdentity.VieNeu to { c, _, s, sessions -> com.nekospeak.tts.engine.vieneu.VieNeuEngine(c, s, sessions) },

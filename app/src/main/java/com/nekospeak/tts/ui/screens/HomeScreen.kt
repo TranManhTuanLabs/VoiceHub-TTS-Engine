@@ -1,5 +1,20 @@
 package com.nekospeak.tts.ui.screens
 
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import android.widget.Toast
+import androidx.compose.foundation.border
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Email
+import androidx.compose.material3.Icon
+import androidx.compose.material3.TextButton
+import androidx.compose.ui.text.style.TextAlign
+import com.nekospeak.tts.BuildConfig
+
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -13,6 +28,17 @@ import androidx.navigation.NavController
 import com.nekospeak.tts.data.PrefsManager
 import com.nekospeak.tts.ui.navigation.Screen
 import com.nekospeak.tts.ui.selectMainTab
+
+// Purpose: app links / developer info / voluntary support, adapted from SeeLess Home cards.
+object VoiceHubAppInfo {
+    const val DEVELOPER_NAME = "Trần Mạnh Tuấn"
+    const val DEVELOPER_EMAIL = "tuantran93hb@gmail.com"
+    const val GITHUB_URL = "https://github.com/TranManhTuanLabs/VoiceHub-TTS-Engine"
+    const val FACEBOOK_URL = "https://facebook.com"
+    const val BANK_NAME = "BIDV (Bank for Investment and Development of Vietnam)"
+    const val BANK_ACCOUNT = "2600786466"
+    const val BANK_HOLDER = "TRAN MANH TUAN"
+}
 
 @Composable
 fun HomeScreen(navController: NavController) {
@@ -47,5 +73,88 @@ fun HomeScreen(navController: NavController) {
             Button(onClick = { navController.selectMainTab(Screen.Voices) }) { Text("Voices") }
             OutlinedButton(onClick = { navController.selectMainTab(Screen.Settings) }) { Text("Settings") }
         }
+        // Purpose: Developer / Project card copied from SeeLess, adapted to VoiceHub.
+        BorderCard {
+            Text("Developer / Project", style = MaterialTheme.typography.titleMedium,
+                textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+            Row(Modifier.fillMaxWidth(), Arrangement.Center, Alignment.CenterVertically) {
+                TextButton(onClick = { openUrl(context, VoiceHubAppInfo.GITHUB_URL) }) { Text("GitHub") }
+                TextButton(onClick = { openUrl(context, VoiceHubAppInfo.FACEBOOK_URL) }) { Text("Facebook") }
+            }
+            Text(VoiceHubAppInfo.DEVELOPER_NAME, style = MaterialTheme.typography.titleMedium,
+                textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+            TextButton(onClick = {
+                runCatching {
+                    context.startActivity(Intent(Intent.ACTION_SENDTO).apply {
+                        data = Uri.parse("mailto:${VoiceHubAppInfo.DEVELOPER_EMAIL}")
+                    })
+                }
+            }) {
+                Icon(Icons.Filled.Email, contentDescription = null)
+                Text("  ${VoiceHubAppInfo.DEVELOPER_EMAIL}")
+            }
+            Text("Version ${BuildConfig.VERSION_NAME} · based on NekoSpeak (MIT)",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+        }
+
+        // Purpose: Support card copied from SeeLess, adapted to VoiceHub.
+        BorderCard {
+            Text("☕ Support VoiceHub", style = MaterialTheme.typography.titleMedium,
+                textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+            Text(
+                "If VoiceHub is useful to you, you can support the project by buying me a coffee.\n\n" +
+                    "Nếu VoiceHub hữu ích với bạn, bạn có thể ủng hộ dự án bằng một ly cà phê.",
+                style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.fillMaxWidth(),
+            )
+            Text("Bank Transfer", style = MaterialTheme.typography.labelLarge,
+                textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+            Text(VoiceHubAppInfo.BANK_NAME, style = MaterialTheme.typography.bodySmall,
+                textAlign = TextAlign.Center,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.fillMaxWidth())
+            Text("Account: ${VoiceHubAppInfo.BANK_ACCOUNT}",
+                style = MaterialTheme.typography.bodyMedium,
+                textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+            Text("Holder:", style = MaterialTheme.typography.bodySmall,
+                textAlign = TextAlign.Center,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.fillMaxWidth())
+            Text(VoiceHubAppInfo.BANK_HOLDER, style = MaterialTheme.typography.titleMedium,
+                textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+            Row(Modifier.fillMaxWidth(), Arrangement.Center) {
+                TextButton(onClick = {
+                    val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
+                    cm?.setPrimaryClip(ClipData.newPlainText("BIDV account", VoiceHubAppInfo.BANK_ACCOUNT))
+                    Toast.makeText(context, "Account number copied", Toast.LENGTH_SHORT).show()
+                }) { Text("Copy account number") }
+                TextButton(onClick = {
+                    Toast.makeText(context, "QR coming soon", Toast.LENGTH_SHORT).show()
+                }) { Text("Show QR") }
+            }
+            Text("Thank you for using VoiceHub ❤️", style = MaterialTheme.typography.bodySmall,
+                textAlign = TextAlign.Center,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.fillMaxWidth())
+        }
     }
+}
+
+// Purpose: border-only card (no surface fill), SeeLess Home card design.
+@Composable
+private fun BorderCard(content: @Composable () -> Unit) {
+    Column(
+        modifier = Modifier.fillMaxWidth()
+            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(14.dp))
+            .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) { content() }
+}
+
+private fun openUrl(context: Context, url: String) {
+    runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }
 }

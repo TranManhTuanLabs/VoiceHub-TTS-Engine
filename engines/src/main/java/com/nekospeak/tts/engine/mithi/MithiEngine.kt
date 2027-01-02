@@ -45,11 +45,11 @@ class MithiEngine(
             for (part in if (flash) emptyList() else MithiCatalog.files(id)) {
                 val dest = File(dir, part.name.removeSuffix(".gz"))
                 val src = File(source, part.name)
-                val stream = if (tiny) context.assets.open("mithi_tiny/${part.name.removeSuffix(".gz")}") else {
-                    require(src.length() == part.size.toLong()); src.inputStream()
-                }
+                // Purpose: Mithi Tiny downloads externally like Edge/Flash, no bundled assets.
+                require(src.length() == part.size.toLong())
+                val stream = src.inputStream()
                 stream.use { raw ->
-                    (if (!tiny && part.name.endsWith(".gz")) GZIPInputStream(raw) else raw).use { input ->
+                    (if (part.name.endsWith(".gz")) GZIPInputStream(raw) else raw).use { input ->
                         dest.outputStream().use { out ->
                             val buf = ByteArray(65536)
                             var total = 0

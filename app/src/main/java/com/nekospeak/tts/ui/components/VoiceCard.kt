@@ -30,6 +30,7 @@ fun VoiceCard(
     onVoiceSelected: () -> Unit,
     onDownload: () -> Unit,
     onDelete: (() -> Unit)? = null,
+    onPlay: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
 ) {
     val isDownloaded = voice.downloadState == DownloadState.Downloaded
@@ -70,13 +71,18 @@ fun VoiceCard(
         shape = RoundedCornerShape(16.dp),
         border = if (isSelected) BorderStroke(2.dp, MaterialTheme.colorScheme.primary) else null,
     ) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        // Purpose: compact row so more voices fit on screen.
+        Column(Modifier.padding(horizontal = 12.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Box(
                     modifier = Modifier.size(40.dp).clip(CircleShape).background(MaterialTheme.colorScheme.secondaryContainer),
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(Icons.Default.Person, contentDescription = null, tint = MaterialTheme.colorScheme.onSecondaryContainer)
+                }
+                // Purpose: play shortcut next to avatar speaks sample with this voice.
+                if (onPlay != null) {
+                    SamplePlayButton(onClick = onPlay, size = 36.dp, contentDescription = "Play sample with ${voice.name}")
                 }
                 Text(
                     voice.name,
@@ -99,7 +105,8 @@ fun VoiceCard(
             }
             // Metadata gets the FULL card width and may wrap at large font scales.
             // These are labels, not no-op chips competing with the download action.
-            Text(details, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            // Purpose: small subtitle under voice name keeps list compact.
+            Text(details, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             voice.metadata?.let { info ->
                 Text("${info.quality} · ${info.speakerCount} speaker(s)" + if (info.speakerCount > 1) " · uses speaker 0" else "", style = MaterialTheme.typography.bodySmall)
                 val links = androidx.compose.ui.platform.LocalUriHandler.current

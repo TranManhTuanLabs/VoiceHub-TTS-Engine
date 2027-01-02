@@ -231,6 +231,59 @@ fun SettingsScreen(navController: NavController) {
                     },
                 )
 
+                // Purpose: About & support items from SeeLess, inside Help & diagnostics;
+                // Neko's three diagnostic buttons below stay unchanged.
+                SettingsItem(
+                    title = "Developer / Project",
+                    subtitle = "${VoiceHubAppInfo.DEVELOPER_NAME} · GitHub",
+                    icon = Icons.Default.Info,
+                    onClick = {
+                        runCatching {
+                            context.startActivity(
+                                android.content.Intent(
+                                    android.content.Intent.ACTION_VIEW,
+                                    android.net.Uri.parse(VoiceHubAppInfo.GITHUB_URL),
+                                ),
+                            )
+                        }
+                    },
+                )
+                SettingsItem(
+                    title = "Email developer",
+                    subtitle = VoiceHubAppInfo.DEVELOPER_EMAIL,
+                    icon = Icons.Default.Info,
+                    onClick = {
+                        runCatching {
+                            context.startActivity(
+                                android.content.Intent(android.content.Intent.ACTION_SENDTO).apply {
+                                    data = android.net.Uri.parse("mailto:${VoiceHubAppInfo.DEVELOPER_EMAIL}")
+                                },
+                            )
+                        }
+                    },
+                )
+                SettingsItem(
+                    title = "☕ Support VoiceHub",
+                    subtitle = "Bank transfer details are on the Home tab",
+                    icon = Icons.Default.Info,
+                    onClick = { navController.selectMainTab(Screen.Home) },
+                )
+
+                // Purpose: export recent diagnostic route log as a shareable txt file.
+                SettingsItem(
+                    title = "Export diagnostic log (.txt)",
+                    subtitle = "Share recent synthesis route log",
+                    icon = Icons.Default.Info,
+                    onClick = {
+                        runCatching { SupportShareHelper.shareDiagnosticLog(context) }
+                            .onFailure {
+                                scope.launch {
+                                    snackbarHostState.showSnackbar("No diagnostic log yet. Play a voice first.")
+                                }
+                            }
+                    },
+                )
+
                 SettingsItem(
                     title =
                         if (generatingReport) "Generating Support Report..."
