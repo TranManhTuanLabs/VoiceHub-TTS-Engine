@@ -42,15 +42,11 @@ fun SettingsScreen(navController: NavController) {
 
     Scaffold(
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
-        topBar = {
-            TopAppBar(
-                title = { Text("Settings") },
-            )
-        },
+        topBar = { Row(Modifier.fillMaxWidth().statusBarsPadding().height(48.dp).padding(horizontal = 16.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) { Text("Settings", style = MaterialTheme.typography.titleMedium) } },
     ) { paddingValues ->
         Column(
             modifier =
-                Modifier.fillMaxSize().padding(paddingValues).verticalScroll(rememberScrollState()),
+                Modifier.fillMaxSize().padding(paddingValues).verticalScroll(rememberScrollState()).padding(bottom = 96.dp),
         ) {
             val prefs = remember {
                 com.nekospeak.tts.data.PrefsManager.forApp(context)
