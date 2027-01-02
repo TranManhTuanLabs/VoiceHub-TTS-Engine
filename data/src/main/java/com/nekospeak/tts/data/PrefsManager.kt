@@ -50,7 +50,7 @@ class PrefsManager(
         private const val KEY_PREFER_SPEAKER_FOR_CALL_STREAM = "prefer_speaker_for_call_stream"
         private const val KEY_KOKORO_MODE = "kokoro_generation_mode"
         private const val KEY_SUPERTONIC_STEPS = "supertonic_steps"
-        private const val KEY_VIETNAMESE_DIALECT = "vietnamese_dialect"
+        private const val KEY_VIETNAMESE_DIALECT = "vietnamese_dialect"; private const val KEY_SAMPLE_TEXT = "sample_text"
 
         // Older Settings screens incorrectly let users select these helpers as engines.
         internal fun speechEngineId(id: String?): String =
@@ -148,7 +148,7 @@ class PrefsManager(
 
     var isOnboardingComplete: Boolean
         get() = prefs.getBoolean(KEY_ONBOARDING_COMPLETE, false)
-        set(value) = prefs.edit().putBoolean(KEY_ONBOARDING_COMPLETE, value).apply()
+        set(value) = prefs.edit().putBoolean(KEY_ONBOARDING_COMPLETE, value).apply(); var sampleText: String? get() = prefs.getString(KEY_SAMPLE_TEXT, null); set(value) = prefs.edit().putString(KEY_SAMPLE_TEXT, value).apply()
 
     var appTheme: String
         get() = prefs.getString(KEY_THEME_COLOR, "BLUE") ?: "BLUE"
