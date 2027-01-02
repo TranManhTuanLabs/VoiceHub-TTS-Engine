@@ -99,8 +99,8 @@ android {
         buildConfig = true
     }
 
-    // eSpeak-NG (GPL) data is excluded from VoiceHub release packaging.
-    androidResources { ignoreAssetsPattern = "espeak-ng-data" }
+    // Temporarily excluded from APK packaging for a lighter test APK (assets stay in repo; code cleanup later):
+    androidResources { ignoreAssetsPattern = "!espeak-ng-data:!<dir>open_jtalk_dic:!<dir>piper:!<dir>misaki" }
 
     packaging {
         // The signed Reverb PIE is launched from the read-only native library directory.
