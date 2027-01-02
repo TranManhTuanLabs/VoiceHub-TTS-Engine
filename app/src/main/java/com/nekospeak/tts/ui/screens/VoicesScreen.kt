@@ -137,19 +137,7 @@ fun VoicesScreen(
         snackbarHost = {
             SnackbarHost(hostState = snackbarHostState)
         },
-        topBar = {
-            TopAppBar(
-                title = {
-                    Column {
-                        Text("Voices", style = MaterialTheme.typography.titleLarge)
-                        Text(
-                            text = "${uiState.filteredVoices.size} shown · ${uiState.filteredVoices.count { it.downloadState == com.nekospeak.tts.data.DownloadState.Downloaded }} ready",
-                            style = MaterialTheme.typography.labelMedium,
-                        )
-                    }
-                },
-            )
-        },
+        topBar = { Row(Modifier.fillMaxWidth().statusBarsPadding().height(48.dp).padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) { Text("Voices", style = MaterialTheme.typography.titleMedium); Spacer(Modifier.width(8.dp)); Text("${uiState.filteredVoices.size} shown \u00b7 ${uiState.filteredVoices.count { it.downloadState == com.nekospeak.tts.data.DownloadState.Downloaded }} ready", style = MaterialTheme.typography.labelMedium) } },
     ) { paddingValues ->
         Column(
             modifier =
