@@ -44,8 +44,8 @@ fun HomeScreen(navController: NavController) {
             }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Button(onClick = { navController.selectMainTab(Screen.Voices.route) }) { Text("Voices") }
-            OutlinedButton(onClick = { navController.selectMainTab(Screen.Settings.route) }) { Text("Settings") }
+            Button(onClick = { navController.selectMainTab(Screen.Voices) }) { Text("Voices") }
+            OutlinedButton(onClick = { navController.selectMainTab(Screen.Settings) }) { Text("Settings") }
         }
     }
 }
