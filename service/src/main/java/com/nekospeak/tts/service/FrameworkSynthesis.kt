@@ -76,7 +76,7 @@ internal class FrameworkSynthesis(
                 "routedModel=$routedModel, routedVoice=$routedVoice, " +
             "speechRate=$speechRate, pitch=$pitch",
         )
-        SupportLogStore.log(
+        if (PrefsManager.forApp(context).diagnosticLogEnabled) SupportLogStore.log(
             context,
             TAG,
             "[$reqId] Synthesis route: selectedModel=$selectedModel, selectedVoice=$selectedVoice, " +
@@ -276,7 +276,7 @@ internal class FrameworkSynthesis(
                                     "[$reqId] Reader route: requested=${request.language}, language=$lang, model=$id, voice=$voice, chars=${segment.length}, range=${run.start}:${run.end}, frames=${span.frames}",
                                 )
                                 // Purpose: persist reader route for diagnostic txt export.
-                                SupportLogStore.log(
+                                if (PrefsManager.forApp(context).diagnosticLogEnabled) SupportLogStore.log(
                                     context,
                                     TAG,
                                     "[$reqId] Reader route: requested=${request.language}, language=$lang, model=$id, voice=$voice, chars=${segment.length}, range=${run.start}:${run.end}, frames=${span.frames}",

@@ -269,6 +269,19 @@ fun SettingsScreen(navController: NavController) {
                     onClick = { navController.selectMainTab(Screen.Home) },
                 )
 
+                // Purpose: record diagnostic route log only while enabled (default off).
+                var diagnosticLog by remember { mutableStateOf(prefs.diagnosticLogEnabled) }
+                ListItem(
+                    headlineContent = { Text("Record diagnostic log") },
+                    supportingContent = { Text("Off by default. When on, synthesis route lines are saved in app-private storage for txt export.") },
+                    trailingContent = {
+                        Switch(checked = diagnosticLog, onCheckedChange = {
+                            diagnosticLog = it
+                            prefs.diagnosticLogEnabled = it
+                        })
+                    },
+                )
+
                 // Purpose: export recent diagnostic route log as a shareable txt file.
                 SettingsItem(
                     title = "Export diagnostic log (.txt)",
@@ -278,7 +291,7 @@ fun SettingsScreen(navController: NavController) {
                         runCatching { SupportShareHelper.shareDiagnosticLog(context) }
                             .onFailure {
                                 scope.launch {
-                                    snackbarHostState.showSnackbar("No diagnostic log yet. Play a voice first.")
+                                    snackbarHostState.showSnackbar("No diagnostic log yet. Turn on Record diagnostic log, then play a voice.")
                                 }
                             }
                     },
