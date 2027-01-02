@@ -31,7 +31,7 @@ internal fun AutoswitchVoicesSection(onAllLanguages: () -> Unit) {
     val current = remember(ctx) { PrefsManager.forApp(ctx) }
     var revision by remember { mutableIntStateOf(0) }
     var auto by remember { mutableStateOf(prefs.automatic) }
-    var choosing by remember { mutableStateOf<String?>(null) }
+    var choosing by remember { mutableStateOf<String?>(null) }; var expanded by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
     val banks by produceState<List<ReaderBank>?>(null, ctx, revision) {
         value = withContext(Dispatchers.IO) {
             ReaderModelInventory(ctx)
@@ -55,7 +55,7 @@ internal fun AutoswitchVoicesSection(onAllLanguages: () -> Unit) {
             .testTag("autoswitch-voices"),
     ) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text("Autoswitch voices", style = MaterialTheme.typography.titleMedium)
+            Row(Modifier.fillMaxWidth().clickable { expanded = !expanded }.testTag("autoswitch-toggle"), verticalAlignment = Alignment.CenterVertically) { Text("Autoswitch voices", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f)); Text(if (expanded) "\u25be" else "\u25b8", style = MaterialTheme.typography.titleMedium) }; if (expanded) {
             Text(
                 "Voice used per language when reading aloud. Picking one saves it for that language only.",
                 style = MaterialTheme.typography.bodySmall,
@@ -109,7 +109,7 @@ internal fun AutoswitchVoicesSection(onAllLanguages: () -> Unit) {
                     }
                 }
             }
-            TextButton(onClick = onAllLanguages) { Text("All languages \u00b7 voices by language") }
+            TextButton(onClick = onAllLanguages) { Text("All languages \u00b7 voices by language") }; }
         }
     }
     choosing?.let { lang ->
