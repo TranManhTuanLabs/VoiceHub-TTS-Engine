@@ -57,6 +57,23 @@ internal class FrameworkSynthesis(
 
     // Purpose: one diagnostic line per synthesis (tag NekoTtsService) so logcat shows whether
     // routing overrode the selected model/voice for the text language, and what actually spoke.
+    // Purpose: split text into <=60-char chunks at punctuation/space for streaming.
+    private fun splitForStreaming(text: String): List<String> {
+        if (text.length <= 60) return listOf(text)
+        val chunks = mutableListOf<String>()
+        var rest = text
+        while (rest.length > 60) {
+            val window = rest.take(60)
+            var cut = window.lastIndexOfAny(charArrayOf('.', '!', '?', ';', ':', ',', '\n'))
+            if (cut < 30) cut = window.lastIndexOf(' ')
+            if (cut < 30) cut = 59
+            chunks += rest.substring(0, cut + 1).trim()
+            rest = rest.substring(cut + 1).trimStart()
+        }
+        if (rest.isNotBlank()) chunks += rest
+        return chunks.filter { it.isNotBlank() }.ifEmpty { listOf(text) }
+    }
+
     private fun logSynthesisRoute(
         reqId: Int,
         selectedModel: String,
@@ -242,9 +259,13 @@ internal class FrameworkSynthesis(
                                 if (id == basic) lang
                                 else normalizeLanguage(voiceIdToLanguageTag(voice))
                             onLanguage(tag)
-                            engine.synthesize(
+                            // Purpose: stream long runs in small chunks so first audio
+                            // plays early and later chunks synthesize during playback.
+                            for (chunk in splitForStreaming(spoken)) {
+                                check(!stopRequested && !pipeline.isCancelled())
+                                engine.synthesize(
                                 com.nekospeak.tts.engine.SynthesisRequest(
-                                    spoken,
+                                    chunk,
                                     voice,
                                     (request.speechRate / 100f).coerceIn(.25f, 4f),
                                     tag,
@@ -253,7 +274,8 @@ internal class FrameworkSynthesis(
                                     stopRequested || pipeline.isCancelled()
                                 },
                                 span,
-                            )
+                                )
+                            }
                             check(!stopRequested && !pipeline.isCancelled())
                             spoke = span.frames > 0
                             if (spoke)
